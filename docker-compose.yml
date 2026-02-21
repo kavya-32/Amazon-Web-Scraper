@@ -1,0 +1,49 @@
+version: '3.8'
+
+services:
+  amazon-scraper:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    
+    container_name: amazon-scraper
+    
+    environment:
+      - PYTHONUNBUFFERED=1
+      - LOG_LEVEL=INFO
+    
+    volumes:
+      # Mount logs directory to persist them
+      - ./logs:/app/logs
+      # Mount output data
+      - ./data:/app/data
+    
+    # Optional: Run with command line arguments
+    # command: -q "laptop" -p 2 -o /app/data/products.csv
+    
+    # Resource limits
+    deploy:
+      resources:
+        limits:
+          cpus: '1'
+          memory: 512M
+        reservations:
+          cpus: '0.5'
+          memory: 256M
+    
+    # Restart policy
+    restart: on-failure:3
+    
+    # Network settings
+    networks:
+      - scraper_network
+
+networks:
+  scraper_network:
+    driver: bridge
+
+# Usage:
+# docker-compose up
+# docker-compose up -d (run in background)
+# docker-compose logs -f (view logs)
+# docker-compose down (stop and remove)
